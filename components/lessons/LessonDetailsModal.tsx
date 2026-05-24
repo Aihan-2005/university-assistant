@@ -1,98 +1,184 @@
-// src/components/lessons/LessonDetailsModal.tsx
-'use client';
+// LessonDetailsModal.tsx
+"use client";
 
-import { Lesson } from '@/store/lessonsStore';
-import { useEffect, useRef } from 'react';
+import Image from "next/image";
+
+interface Lesson {
+  title: string;
+  code?: string;
+  shortName?: string;
+  units?: number;
+  level?: string;
+  credits?: number;
+  teacher?: string;
+  building?: string;
+  schedule?: string;
+  classroom?: string;
+}
 
 interface LessonDetailsModalProps {
   lesson: Lesson;
-  isOpen: boolean;
   onClose: () => void;
 }
 
-export default function LessonDetailsModal({ lesson, isOpen, onClose }: LessonDetailsModalProps) {
-  const modalRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (isOpen) modalRef.current?.focus();
-  }, [isOpen]);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, []);
-
-  if (!isOpen) return null;
-
+export default function LessonDetailsModal({
+  lesson,
+  onClose,
+}: LessonDetailsModalProps) {
   return (
+    // Overlay
     <div
-      className="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
       onClick={onClose}
     >
+      {/* Modal container — scaled down from 938×385 */}
       <div
-        ref={modalRef}
-        tabIndex={-1}
-        className="bg-white w-full max-w-xl rounded-2xl shadow-lg border border-gray-200"
-        dir="rtl"
+        className="relative flex flex-col bg-white"
+        style={{
+          width: "660px",
+          borderRadius: "35px",
+          padding: "38px",
+          gap: "28px",
+          direction: "rtl",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-lg font-bold text-gray-900">جزئیات درس</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            &#10005;
+        {/* ── Header ── */}
+        <div
+          className="flex items-center justify-between"
+          style={{ paddingBottom: "0px" }}
+        >
+          {/* Right side: icon + title */}
+          <div className="flex items-center" style={{ gap: "10px" }}>
+            {/* Icon circle */}
+            <div
+              className="flex items-center justify-center"
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "18px",
+                border: "1px solid #E0E0E2",
+                flexShrink: 0,
+              }}
+            >
+              <Image
+                src="/icons/wonder.svg"
+                alt="info"
+                width={14}
+                height={14}
+              />
+            </div>
+            {/* Title */}
+            <span
+              style={{
+                fontFamily: "Inter, sans-serif",
+                fontWeight: 400,
+                fontSize: "15px",
+                lineHeight: "100%",
+                color: "#000000",
+              }}
+            >
+              برنامه درسی
+            </span>
+          </div>
+
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            style={{ fontSize: "18px", lineHeight: 1 }}
+            aria-label="بستن"
+          >
+            ✕
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-4">
-
-          <div className="bg-cyan-50 border border-cyan-200 p-4 rounded-lg">
-            <p className="text-xl font-bold text-gray-900">{lesson.title}</p>
-            <p className="text-sm text-gray-600 mt-1">کد: {lesson.code}</p>
+        {/* ── Table ── */}
+        <div
+          style={{
+            borderRadius: "14px",
+            border: "1px solid #E0E0E2",
+            overflow: "hidden",
+            width: "100%",
+          }}
+        >
+          {/* Header row */}
+          <div
+            className="flex items-center"
+            style={{
+              background: "#F3F3F3",
+              borderBottom: "1px solid #E0E0E2",
+              height: "54px",
+              padding: "0 16px",
+            }}
+          >
+            {columns.map((col) => (
+              <div
+                key={col.key}
+                style={{
+                  flex: col.flex,
+                  textAlign: "center",
+                  fontFamily: "Inter, sans-serif",
+                  fontWeight: 700,
+                  fontSize: "13px",
+                  color: "#000000",
+                }}
+              >
+                {col.label}
+              </div>
+            ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <Info title="نام اختصاری" value={lesson.shortName} />
-            <Info title="تعداد واحد" value={`${lesson.units} واحد`} />
-            <Info title="مقطع" value={lesson.level} />
-            <Info title="کلاس" value={lesson.credits} />
+          {/* Data row */}
+          <div
+            className="flex items-center"
+            style={{
+              height: "64px",
+              padding: "0 16px",
+              borderBottom: "1px solid #E0E0E2",
+            }}
+          >
+            {columns.map((col) => (
+              <div
+                key={col.key}
+                style={{
+                  flex: col.flex,
+                  textAlign: "center",
+                  fontFamily: "Inter, sans-serif",
+                  fontWeight: 400,
+                  fontSize: "13px",
+                  color: "#000000",
+                  whiteSpace: "pre-line",
+                }}
+              >
+                {getCellValue(lesson, col.key)}
+              </div>
+            ))}
           </div>
-
-          <div className="border-t pt-4 mt-4">
-            <p className="text-sm font-semibold text-gray-700 mb-2">اطلاعات تکمیلی</p>
-            <InfoRow title="شناسه" value={lesson.id} />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="p-6 border-t flex justify-end">
-          <button className="px-5 py-2 bg-cyan-600 text-white rounded-lg" onClick={onClose}>
-            بستن
-          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function Info({ title, value }: any) {
-  return (
-    <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-      <p className="text-xs text-gray-500 mb-1">{title}</p>
-      <p className="text-base font-semibold text-gray-800">{value}</p>
-    </div>
-  );
-}
+// ── Column definitions ──
+const columns: { key: string; label: string; flex: number }[] = [
+  { key: "title",    label: "عنوان درس",   flex: 2.2 },
+  { key: "level",    label: "مقطع",        flex: 1.0 },
+  { key: "teacher",  label: "مدرس",        flex: 1.4 },
+  { key: "building", label: "ساختمان",     flex: 1.4 },
+  { key: "schedule", label: "روز و ساعت",  flex: 2.3 },
+  { key: "classroom",label: "کلاس",        flex: 1.0 },
+];
 
-function InfoRow({ title, value }: any) {
-  return (
-    <div className="flex justify-between text-sm py-1">
-      <span className="text-gray-600">{title}</span>
-      <span className="text-gray-800 font-medium">{value}</span>
-    </div>
-  );
+function getCellValue(lesson: Lesson, key: string): string {
+  switch (key) {
+    case "title":     return lesson.title     ?? "—";
+    case "level":     return lesson.level     ?? "—";
+    case "teacher":   return lesson.teacher   ?? "—";
+    case "building":  return lesson.building  ?? "—";
+    case "schedule":  return lesson.schedule  ?? "—";
+    case "classroom": return lesson.classroom ?? "—";
+    default:          return "—";
+  }
 }

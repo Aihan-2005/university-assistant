@@ -30,7 +30,7 @@ export default function BannerCard() {
         {/* Image */}
         <div className="relative w-[120px] h-[110px] shrink-0 -ml-[8px]">
           <Image
-            src="/images/welcome-illustration.png"
+            src="/images/welcome-illustration.svg"
             alt="welcome"
             width={120}
             height={110}

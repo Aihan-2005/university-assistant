@@ -117,7 +117,9 @@
 // }));
 
 
-// src/store/lessonsStore.ts
+
+
+
 import { create } from 'zustand';
 
 export interface Lesson {
@@ -126,8 +128,7 @@ export interface Lesson {
   shortName: string;
   units: number;
   code: string;
-  level: string;
-  credits: string; // تغییر نام از credits به کلاس
+  holidays?: string[];
 }
 
 interface LessonsState {
@@ -136,88 +137,13 @@ interface LessonsState {
   setSearchQuery: (query: string) => void;
   addLesson: (lesson: Omit<Lesson, 'id'>) => void;
   updateLesson: (id: string, lesson: Partial<Omit<Lesson, 'id'>>) => void;
-  deleteLesson: (id: string) => void;
+  removeLesson: (id: string) => void;
   getLessonById: (id: string) => Lesson | undefined;
+  clearLessons: () => void;
 }
 
-// Mock Data
-const mockLessons: Lesson[] = [
-  {
-    id: '1',
-    title: 'ریاضیات مهندسی',
-    shortName: 'ریاضی مهندسی',
-    units: 3,
-    code: '12345',
-    level: 'کارشناسی',
-    credits: 'کلاس 101'
-  },
-  {
-    id: '2',
-    title: 'فیزیک عمومی',
-    shortName: 'فیزیک',
-    units: 4,
-    code: '12346',
-    level: 'کارشناسی',
-    credits: 'کلاس 102'
-  },
-  {
-    id: '3',
-    title: 'برنامه‌نویسی پیشرفته',
-    shortName: 'برنامه‌نویسی',
-    units: 3,
-    code: '12347',
-    level: 'کارشناسی',
-    credits: 'کلاس 103'
-  },
-  {
-    id: '4',
-    title: 'ساختمان داده',
-    shortName: 'ساختمان داده',
-    units: 3,
-    code: '12348',
-    level: 'کارشناسی',
-    credits: 'کلاس 104'
-  },
-  {
-    id: '5',
-    title: 'طراحی الگوریتم',
-    shortName: 'الگوریتم',
-    units: 3,
-    code: '12349',
-    level: 'کارشناسی ارشد',
-    credits: 'کلاس 201'
-  },
-  {
-    id: '6',
-    title: 'پایگاه داده پیشرفته',
-    shortName: 'پایگاه داده',
-    units: 3,
-    code: '12350',
-    level: 'کارشناسی ارشد',
-    credits: 'کلاس 202'
-  },
-  {
-    id: '7',
-    title: 'هوش مصنوعی',
-    shortName: 'هوش مصنوعی',
-    units: 3,
-    code: '12351',
-    level: 'کارشناسی ارشد',
-    credits: 'کلاس 203'
-  },
-  {
-    id: '8',
-    title: 'یادگیری ماشین',
-    shortName: 'یادگیری ماشین',
-    units: 3,
-    code: '12352',
-    level: 'کارشناسی ارشد',
-    credits: 'کلاس 204'
-  }
-];
-
 export const useLessonsStore = create<LessonsState>((set, get) => ({
-  lessons: mockLessons,
+  lessons: [],
   searchQuery: '',
 
   setSearchQuery: (query) => set({ searchQuery: query }),
@@ -240,7 +166,7 @@ export const useLessonsStore = create<LessonsState>((set, get) => ({
     }));
   },
 
-  deleteLesson: (id) => {
+  removeLesson: (id) => {
     set((state) => ({
       lessons: state.lessons.filter((lesson) => lesson.id !== id)
     }));
@@ -248,5 +174,9 @@ export const useLessonsStore = create<LessonsState>((set, get) => ({
 
   getLessonById: (id) => {
     return get().lessons.find((lesson) => lesson.id === id);
+  },
+
+  clearLessons: () => {
+    set({ lessons: [] });
   }
 }));

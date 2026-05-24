@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Professor, PaginationInfo } from '@/types/professorsTypes';
+import { Professor, PaginationInfo } from '@/types/professorsType';
 
 interface ProfessorsState {
   professors: Professor[];

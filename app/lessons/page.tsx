@@ -1,3 +1,6 @@
+
+
+// app/lessons/page.tsx
 'use client';
 
 import { useState } from 'react';
@@ -42,21 +45,19 @@ export default function LessonsPage() {
 
   return (
     <div
-      className="min-h-screen bg-gray-50 pt-14 pb-8 px-4 md:px-6"
+      className="h-screen bg-gray-50 overflow-hidden flex flex-col"
       dir="rtl"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="flex-1 flex flex-col pt-8 pb-6 px-6 max-w-[1100px] mx-auto w-full">
 
-        {/* TOP BAR */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-10">
+        {/* TOP BAR - ارتفاع ثابت */}
+        <div className="flex items-center justify-between gap-5 mb-6 flex-shrink-0">
 
           {/* SEARCH */}
-          <div className="w-full md:w-auto">
-            <LessonSearch
-              searchQuery={searchQuery}
-              onSearchChange={handleSearch}
-            />
-          </div>
+          <LessonSearch
+            searchQuery={searchQuery}
+            onSearchChange={handleSearch}
+          />
 
           {/* ADD BUTTON */}
           <button
@@ -76,7 +77,6 @@ export default function LessonsPage() {
               text-white
               text-[14px]
               font-normal
-              self-start
               shadow-sm
             "
           >
@@ -93,13 +93,12 @@ export default function LessonsPage() {
                 d="M12 4v16m8-8H4"
               />
             </svg>
-
             افزودن درس
           </button>
         </div>
 
-        {/* TABLE */}
-        <div className="mt-10 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        {/* TABLE - ارتفاع ثابت */}
+        <div className="flex-shrink-0 bg-white rounded-[16px] border border-[#E0E0E2] shadow-sm overflow-hidden">
           <LessonTable
             lessons={currentLessons}
             onView={setViewingLesson}
@@ -108,52 +107,50 @@ export default function LessonsPage() {
           />
         </div>
 
-        {/* PAGINATION */}
-        {totalPages > 1 && (
-          <div className="mt-10">
-            <Pagination
-              pagination={{
-                currentPage,
-                totalPages,
-                totalItems: filteredLessons.length,
-                itemsPerPage,
-              }}
-              onPageChange={setCurrentPage}
-            />
-          </div>
-        )}
-
-        {/* MODALS */}
-
-        <AddLessonModal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-        />
-
-        {editingLesson && (
-          <EditLessonModal
-            lesson={editingLesson}
-            isOpen={!!editingLesson}
-            onClose={() => setEditingLesson(null)}
+        {/* PAGINATION - ارتفاع ثابت */}
+        <div className="mt-6 flex-shrink-0">
+          <Pagination
+            pagination={{
+              currentPage,
+              totalPages: totalPages || 1,
+              totalItems: filteredLessons.length,
+              itemsPerPage,
+            }}
+            onPageChange={setCurrentPage}
           />
-        )}
+        </div>
 
-        {deletingLesson && (
-          <DeleteLessonModal
-            lesson={deletingLesson}
-            isOpen={!!deletingLesson}
-            onClose={() => setDeletingLesson(null)}
-          />
-        )}
-
-        {viewingLesson && (
-          <LessonDetailsModal
-            lesson={viewingLesson}
-            isOpen={!!viewingLesson}
-            onClose={() => setViewingLesson(null)}
-          />
-        )}
       </div>
+
+      {/* MODALS */}
+      <AddLessonModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+      />
+
+      {editingLesson && (
+        <EditLessonModal
+          lesson={editingLesson}
+          isOpen={!!editingLesson}
+          onClose={() => setEditingLesson(null)}
+        />
+      )}
+
+      {deletingLesson && (
+        <DeleteLessonModal
+          lesson={deletingLesson}
+          isOpen={!!deletingLesson}
+          onClose={() => setDeletingLesson(null)}
+        />
+      )}
+
+      {viewingLesson && (
+        <LessonDetailsModal
+          lesson={viewingLesson}
+          isOpen={!!viewingLesson}
+          onClose={() => setViewingLesson(null)}
+        />
+      )}
     </div>
   );
 }

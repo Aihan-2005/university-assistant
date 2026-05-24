@@ -2,6 +2,8 @@
 'use client';
 
 import { useState } from 'react';
+import { FiX } from 'react-icons/fi';
+import Image from 'next/image';
 import { useLessonsStore } from '@/store/lessonsStore';
 
 interface AddLessonModalProps {
@@ -9,10 +11,18 @@ interface AddLessonModalProps {
   onClose: () => void;
 }
 
-export default function AddLessonModal({
-  isOpen,
-  onClose,
-}: AddLessonModalProps) {
+const PRESET_COLORS = [
+  { name: 'green', icon: 'green.svg', hex: '#63AA84' },
+  { name: 'pink', icon: 'pink.svg', hex: '#E91E63' },
+  { name: 'purple', icon: 'purple.svg', hex: '#8E59FF' },
+  { name: 'gray', icon: 'gray.svg', hex: '#A1A3A8' },
+  { name: 'yellow', icon: 'yellow.svg', hex: '#FBC02D' },
+  { name: 'orange', icon: 'orange.svg', hex: '#F57C00' },
+  { name: 'red', icon: 'red.svg', hex: '#D32F2F' },
+  { name: 'blue', icon: 'blue.svg', hex: '#0099CC' },
+];
+
+export default function AddLessonModal({ isOpen, onClose }: AddLessonModalProps) {
   const { addLesson } = useLessonsStore();
 
   const [formData, setFormData] = useState({
@@ -21,21 +31,10 @@ export default function AddLessonModal({
     units: 3,
     code: '',
     className: '',
-    color: '#4F46E5',
+    color: '#63AA84',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const colors = [
-    '#4F46E5',
-    '#10B981',
-    '#F59E0B',
-    '#EF4444',
-    '#3B82F6',
-    '#EC4899',
-    '#14B8A6',
-    '#A855F7',
-  ];
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -57,7 +56,6 @@ export default function AddLessonModal({
     }
 
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -68,493 +66,402 @@ export default function AddLessonModal({
       units: 3,
       code: '',
       className: '',
-      color: '#4F46E5',
+      color: '#63AA84',
     });
-
     setErrors({});
     onClose();
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!validateForm()) return;
-
     addLesson(formData);
     handleClose();
   };
 
+  const handleColorSelect = (hex: string) => {
+    setFormData((prev) => ({ ...prev, color: hex }));
+  };
+
   if (!isOpen) return null;
 
+  const selectedColorEntry = PRESET_COLORS.find((c) => c.hex === formData.color) ?? PRESET_COLORS[0];
+
   return (
-    <div
-      dir="rtl"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[6px]"
-    >
-      {/* مودال اصلی - کوچکتر شد */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center" dir="rtl">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onClose} />
+
+      {/* Modal */}
       <div
-        className="bg-white overflow-hidden shadow-[0_0_11.2px_0_rgba(0,0,0,0.1)]"
+        className="relative bg-white flex flex-col shadow-lg"
         style={{
-          width: 760,
-          height: 650,
-          borderRadius: 25,
+          width: 780,
+          borderRadius: 16,
+          overflow: 'hidden',
         }}
       >
-        {/* هدر */}
+        {/* ─── HEADER ─── */}
         <div
-          className="flex items-center justify-center border-b border-[#E0E0E2]"
+          className="flex items-center justify-between bg-white border-b border-[#E0E0E2]"
           style={{
-            height: 82,
-            padding: '10px 20px',
+            height: 72,
+            paddingRight: 18,
+            paddingLeft: 18,
           }}
         >
-          <div
-            className="flex items-center justify-between w-full"
-            style={{
-              maxWidth: 700,
-            }}
-          >
-            {/* عنوان */}
+          {/* Right: icon + title */}
+          <div className="flex items-center" style={{ gap: 10 }}>
             <div
-              className="flex items-center justify-center border border-[#E0E0E2]"
-              style={{
-                width: 170,
-                height: 46,
-                borderRadius: 23,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 17,
-                  fontWeight: 400,
-                  color: '#424750',
-                }}
-              >
-                ایجاد درس
-              </span>
-            </div>
-
-            {/* بستن */}
-            <button
-              type="button"
-              onClick={handleClose}
               className="flex items-center justify-center"
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: 23,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                flexShrink: 0,
               }}
             >
-              ✕
-            </button>
+              <Image src="/icons/lessonsAdder.svg" alt="ایجاد درس" width={18} height={18} />
+            </div>
+            <span
+              style={{
+                fontFamily: 'Inter',
+                fontWeight: 400,
+                fontSize: 16,
+                color: '#000000',
+              }}
+            >
+              ایجاد درس
+            </span>
           </div>
+
+          {/* Left: close button */}
+          <button
+            onClick={onClose}
+            className="flex items-center justify-center hover:bg-gray-100 transition-colors"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              background: 'transparent',
+              border: 'none',
+            }}
+          >
+            <FiX style={{ width: 18, height: 18, color: '#424750', strokeWidth: 1.5 }} />
+          </button>
         </div>
 
-        {/* بدنه */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col items-center"
-          style={{
-            padding: 20,
-            gap: 24,
-          }}
-        >
-          {/* فرم بالا */}
+        {/* ─── BODY ─── */}
+        <form onSubmit={handleSubmit}>
           <div
-            className="flex flex-col"
+            className="flex flex-col overflow-y-auto"
             style={{
-              width: 700,
-              gap: 18,
+              padding: '14px 18px',
+              gap: 14,
             }}
           >
-            {/* ردیف 1 */}
-            <div className="flex justify-between">
-              {/* عنوان درس */}
-              <div
-                className="flex flex-col"
-                style={{
-                  width: 330,
-                  gap: 10,
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 14,
-                    color: '#424750',
-                  }}
-                >
-                  عنوان درس
-                </label>
-
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      title: e.target.value,
-                    })
-                  }
-                  className="outline-none"
-                  style={{
-                    width: 330,
-                    height: 42,
-                    borderRadius: 8,
-                    border: `1px solid ${
-                      errors.title ? '#EF4444' : '#E0E0E2'
-                    }`,
-                    paddingInline: 10,
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-
-              {/* نام اختصاری */}
-              <div
-                className="flex flex-col"
-                style={{
-                  width: 330,
-                  gap: 10,
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 14,
-                    color: '#424750',
-                  }}
-                >
-                  نام اختصاری
-                </label>
-
-                <input
-                  type="text"
-                  value={formData.shortName}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      shortName: e.target.value,
-                    })
-                  }
-                  className="outline-none"
-                  style={{
-                    width: 330,
-                    height: 42,
-                    borderRadius: 8,
-                    border: `1px solid ${
-                      errors.shortName ? '#EF4444' : '#E0E0E2'
-                    }`,
-                    paddingInline: 10,
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* ردیف 2 */}
-            <div className="flex justify-between">
-              {/* تعداد واحد */}
-              <div
-                className="flex flex-col"
-                style={{
-                  width: 330,
-                  gap: 10,
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 14,
-                    color: '#424750',
-                  }}
-                >
-                  تعداد واحد
-                </label>
-
-                <input
-                  type="number"
-                  value={formData.units}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      units: Number(e.target.value),
-                    })
-                  }
-                  className="outline-none"
-                  style={{
-                    width: 330,
-                    height: 42,
-                    borderRadius: 8,
-                    border: '1px solid #E0E0E2',
-                    paddingInline: 10,
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-
-              {/* کد درس */}
-              <div
-                className="flex flex-col"
-                style={{
-                  width: 330,
-                  gap: 10,
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 14,
-                    color: '#424750',
-                  }}
-                >
-                  کد درس
-                </label>
-
-                <input
-                  type="text"
-                  value={formData.code}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      code: e.target.value,
-                    })
-                  }
-                  className="outline-none"
-                  style={{
-                    width: 330,
-                    height: 42,
-                    borderRadius: 8,
-                    border: `1px solid ${
-                      errors.code ? '#EF4444' : '#E0E0E2'
-                    }`,
-                    paddingInline: 10,
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* ردیف 3 */}
-            <div className="flex justify-between">
-              <div
-                className="flex flex-col"
-                style={{
-                  width: 330,
-                  gap: 10,
-                }}
-              >
-                <label
-                  style={{
-                    fontSize: 14,
-                    color: '#424750',
-                  }}
-                >
-                  کلاس
-                </label>
-
-                <div className="flex justify-between">
+            {/* ── Form fields block ── */}
+            <div
+              className="flex flex-col border border-[#E0E0E2]"
+              style={{
+                borderRadius: 8,
+                padding: '14px 20px',
+                gap: 14,
+              }}
+            >
+              {/* Row 1: عنوان درس + نام اختصاری */}
+              <div className="flex" style={{ gap: 16 }}>
+                <div className="flex flex-col flex-1" style={{ gap: 8 }}>
+                  <label style={{ fontSize: 13, color: '#424750', textAlign: 'right' }}>
+                    عنوان درس
+                  </label>
                   <input
                     type="text"
-                    value={formData.className}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        className: e.target.value,
-                      })
-                    }
-                    className="outline-none"
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    className="focus:outline-none focus:border-[#0099CC] transition-colors"
                     style={{
-                      width: 228,
-                      height: 42,
+                      height: 38,
                       borderRadius: 8,
-                      border: '1px solid #E0E0E2',
-                      paddingInline: 10,
-                      fontSize: 14,
+                      border: `1px solid ${errors.title ? '#EF4444' : '#E0E0E2'}`,
+                      background: '#FFFFFF',
+                      paddingRight: 10,
+                      paddingLeft: 10,
+                      fontSize: 13,
+                      color: '#000000',
                     }}
                   />
+                </div>
 
-                  <button
-                    type="button"
+                <div className="flex flex-col flex-1" style={{ gap: 8 }}>
+                  <label style={{ fontSize: 13, color: '#424750', textAlign: 'right' }}>
+                    نام اختصاری
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.shortName}
+                    onChange={(e) => setFormData({ ...formData, shortName: e.target.value })}
+                    className="focus:outline-none focus:border-[#0099CC] transition-colors"
                     style={{
-                      width: 92,
-                      height: 42,
+                      height: 38,
                       borderRadius: 8,
-                      background: '#A1A3A8',
-                      color: '#fff',
-                      fontSize: 12,
+                      border: `1px solid ${errors.shortName ? '#EF4444' : '#E0E0E2'}`,
+                      background: '#FFFFFF',
+                      paddingRight: 10,
+                      paddingLeft: 10,
+                      fontSize: 13,
+                      color: '#000000',
                     }}
-                  >
-                    انتخاب کلاس
-                  </button>
+                  />
                 </div>
               </div>
 
-              <div style={{ width: 330 }} />
-            </div>
-          </div>
+              {/* Row 2: تعداد واحد + کد درس */}
+              <div className="flex" style={{ gap: 16 }}>
+                <div className="flex flex-col flex-1" style={{ gap: 8 }}>
+                  <label style={{ fontSize: 13, color: '#424750', textAlign: 'right' }}>
+                    تعداد واحد
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.units}
+                    onChange={(e) => setFormData({ ...formData, units: Number(e.target.value) })}
+                    className="focus:outline-none focus:border-[#0099CC] transition-colors"
+                    style={{
+                      height: 38,
+                      borderRadius: 8,
+                      border: '1px solid #E0E0E2',
+                      background: '#FFFFFF',
+                      paddingRight: 10,
+                      paddingLeft: 10,
+                      fontSize: 13,
+                      color: '#000000',
+                    }}
+                  />
+                </div>
 
-          {/* باکس‌های پایین - جابجا شدند */}
-          <div
-            className="flex justify-between"
-            style={{
-              width: 700,
-            }}
-          >
-            {/* رنگ درس - الان سمت راست */}
-            <div
-              className="flex flex-col"
-              style={{
-                width: 340,
-                height: 125,
-                borderRadius: 10,
-                padding: 10,
-                background: '#F8F8F8',
-                gap: 10,
-              }}
-            >
-              <div className="flex justify-between">
-                {/* رنگ اصلی */}
-                <div
-                  style={{
-                    width: 170,
-                    height: 60,
-                    borderRadius: 8,
-                    background: formData.color,
-                  }}
-                />
+                <div className="flex flex-col flex-1" style={{ gap: 8 }}>
+                  <label style={{ fontSize: 13, color: '#424750', textAlign: 'right' }}>
+                    کد درس
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.code}
+                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                    className="focus:outline-none focus:border-[#0099CC] transition-colors"
+                    style={{
+                      height: 38,
+                      borderRadius: 8,
+                      border: `1px solid ${errors.code ? '#EF4444' : '#E0E0E2'}`,
+                      background: '#FFFFFF',
+                      paddingRight: 10,
+                      paddingLeft: 10,
+                      fontSize: 13,
+                      color: '#000000',
+                    }}
+                  />
+                </div>
+              </div>
 
-                {/* گرید رنگ */}
-                <div
-                  className="grid grid-cols-4"
-                  style={{
-                    gap: 4,
-                    width: 128,
-                  }}
-                >
-                  {colors.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() =>
-                        setFormData({
-                          ...formData,
-                          color,
-                        })
-                      }
+              {/* Row 3: کلاس */}
+              <div className="flex" style={{ gap: 16 }}>
+                <div className="flex flex-col" style={{ width: '48%', gap: 8 }}>
+                  <label style={{ fontSize: 13, color: '#424750', textAlign: 'right' }}>کلاس</label>
+                  <div className="flex" style={{ gap: 8 }}>
+                    <input
+                      type="text"
+                      value={formData.className}
+                      onChange={(e) => setFormData({ ...formData, className: e.target.value })}
+                      className="focus:outline-none focus:border-[#0099CC] transition-colors"
                       style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 4,
-                        background: color,
-                        border:
-                          formData.color === color
-                            ? '2px solid #000'
-                            : 'none',
+                        flex: 1,
+                        height: 38,
+                        borderRadius: 8,
+                        border: `1px solid ${errors.className ? '#EF4444' : '#E0E0E2'}`,
+                        background: '#FFFFFF',
+                        paddingRight: 10,
+                        paddingLeft: 10,
+                        fontSize: 13,
+                        color: '#000000',
                       }}
                     />
-                  ))}
+                    <button
+                      type="button"
+                      className="hover:opacity-90 transition-opacity"
+                      style={{
+                        width: 92,
+                        height: 38,
+                        borderRadius: 8,
+                        background: '#A1A3A8',
+                        border: 'none',
+                        fontSize: 12,
+                        color: '#FFFFFF',
+                      }}
+                    >
+                      انتخاب کلاس
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                style={{
-                  width: '100%',
-                  height: 32,
-                  borderRadius: 8,
-                  background: '#A1A3A8',
-                  color: '#fff',
-                  fontSize: 12,
-                }}
-              >
-                تغییر رنگ درس
-              </button>
             </div>
 
-            {/* افزودن فیلد جدید - الان سمت چپ */}
-            <div
-              className="flex flex-col items-center justify-center"
-              style={{
-                width: 340,
-                height: 125,
-                borderRadius: 10,
-                background: '#33CCFF',
-                border: '1.2px dashed #FFFFFF',
-              }}
-            >
+            {/* ── Bottom row: Color Picker + Add Field ── */}
+            <div className="flex" style={{ gap: 14 }}>
+              {/* ── Color Picker box ── */}
               <div
-                className="flex items-center justify-center"
+                className="flex flex-col"
                 style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  border: '1px solid #FFFFFF',
-                  color: '#FFFFFF',
-                  marginBottom: 10,
-                  fontSize: 18,
+                  width: 340,
+                  height: 120,
+                  borderRadius: 8,
+                  background: '#F3F3F3',
+                  padding: 10,
+                  gap: 10,
+                  flexShrink: 0,
                 }}
               >
-                +
+                {/* Top row: 8 color icons (2 rows × 4 columns) + big swatch */}
+                <div className="flex" style={{ gap: 10 }}>
+                  {/* Right side: big color swatch */}
+                  <div
+                    className="flex items-center justify-center"
+                    style={{
+                      flex: 1,
+                      height: 74,
+                      borderRadius: 8,
+                      background: formData.color,
+                    }}
+                  >
+                  
+                  </div>
+                  {/* Left side: 8 color icon buttons (2 rows × 4 columns) */}
+                  <div
+                    className="grid"
+                    style={{
+                      gridTemplateColumns: 'repeat(4, 1fr)',
+                      gridTemplateRows: 'repeat(2, 1fr)',
+                      gap: 6,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {PRESET_COLORS.map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        onClick={() => handleColorSelect(c.hex)}
+                        className="flex items-center justify-center hover:scale-110 transition-transform"
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 8,
+                          background: '#FFFFFF',
+                          border: formData.color === c.hex ? '2px solid #0099CC' : '1px solid #E0E0E2',
+                          padding: 0,
+                        }}
+                      >
+                        <Image src={`/icons/${c.icon}`} alt={c.name} width={18} height={18} />
+                      </button>
+                    ))}
+                  </div>
+
+                  
+                </div>
+
+                {/* Bottom: "تغییر رنگ درس" button */}
+                <button
+                  type="button"
+                  className="flex items-center justify-center hover:opacity-90 transition-opacity"
+                  style={{
+                    height: 28,
+                    borderRadius: 8,
+                    background: '#A1A3A8',
+                    border: 'none',
+                    width: '100%',
+                  }}
+                >
+                  <span style={{ fontSize: 12, color: '#FFFFFF', fontWeight: 400 }}>
+                    تغییر رنگ درس
+                  </span>
+                </button>
               </div>
 
-              <span
+              {/* ── Add Field box ── */}
+              <div
+                className="relative flex flex-col items-center justify-center hover:bg-[#2EB8E6] transition-colors cursor-pointer"
                 style={{
-                  color: '#FFFFFF',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  flex: 1,
+                  height: 120,
+                  borderRadius: 8,
+                  border: '1.2px dashed #FFFFFF',
+                  background: '#33CCFF',
+                  padding: 10,
+                  gap: 10,
                 }}
               >
-                افزودن فیلد جدید
-              </span>
+                <div
+                  className="flex items-center justify-center"
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    border: '1px solid #FFFFFF',
+                    color: '#FFFFFF',
+                    fontSize: 18,
+                    fontWeight: 300,
+                  }}
+                >
+                  +
+                </div>
+                <span style={{ fontSize: 14, color: '#FFFFFF', fontWeight: 500 }}>
+                  افزودن فیلد جدید
+                </span>
+              </div>
             </div>
           </div>
-        </form>
 
-        {/* فوتر */}
-        <div
-          className="flex items-center justify-end border-t border-[#E0E0E2]"
-          style={{
-            height: 82,
-            padding: '10px 20px',
-          }}
-        >
+          {/* ─── FOOTER ─── */}
           <div
-            className="flex items-center"
+            className="flex items-center bg-white border-t border-[#E0E0E2]"
             style={{
+              height: 72,
+              paddingRight: 18,
+              paddingLeft: 18,
               gap: 8,
+              justifyContent: 'flex-end',
             }}
           >
             {/* تایید */}
             <button
               type="submit"
-              onClick={handleSubmit}
+              className="flex items-center justify-center hover:opacity-90 transition-opacity"
               style={{
-                width: 95,
-                height: 46,
-                borderRadius: 14,
+                width: 150,
+                height: 42,
+                borderRadius: 12,
                 background: '#0099CC',
-                color: '#FFFFFF',
-                fontSize: 15,
+                border: 'none',
               }}
             >
-              تایید
+              <span style={{ fontSize: 14, color: '#FFFFFF' }}>تایید</span>
             </button>
 
             {/* لغو */}
             <button
               type="button"
               onClick={handleClose}
+              className="flex items-center justify-center hover:bg-gray-50 transition-colors"
               style={{
-                width: 95,
-                height: 46,
-                borderRadius: 14,
+                width: 85,
+                height: 42,
+                borderRadius: 12,
                 border: '1px solid #E0E0E2',
                 background: '#FFFFFF',
-                color: '#424750',
-                fontSize: 15,
               }}
             >
-              لغو
+              <span style={{ fontSize: 14, color: '#424750' }}>لغو</span>
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );
